@@ -1,31 +1,28 @@
+/* Farben: light-dark(hell, dunkel). Ohne data-theme folgt die Seite dem
+   System; data-theme="light"/"dark" (gesetzt vom Umschalter) erzwingt eins. */
 :root {
-  --bg-1: #eef2ff;
-  --bg-2: #e0f2fe;
-  --card: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --accent: #4f46e5;
-  --accent-2: #06b6d4;
-  --link-bg: #f8fafc;
-  --shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.35);
+  color-scheme: light dark;
+  --bg-1: light-dark(#eef2ff, #0b1020);
+  --bg-2: light-dark(#e0f2fe, #111827);
+  --card: light-dark(#ffffff, #161d2f);
+  --text: light-dark(#0f172a, #f1f5f9);
+  --muted: light-dark(#475569, #94a3b8);
+  --border: light-dark(#e2e8f0, #263046);
+  --accent: light-dark(#4f46e5, #818cf8);
+  --accent-2: light-dark(#06b6d4, #22d3ee);
+  --link-bg: light-dark(#f8fafc, #1c2539);
+  --shadow-color: light-dark(rgba(15, 23, 42, 0.35), rgba(0, 0, 0, 0.7));
+  --shadow: 0 20px 50px -20px var(--shadow-color);
   --radius: 20px;
   --space: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-1: #0b1020;
-    --bg-2: #111827;
-    --card: #161d2f;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --border: #263046;
-    --accent: #818cf8;
-    --accent-2: #22d3ee;
-    --link-bg: #1c2539;
-    --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 *,
@@ -47,7 +44,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 1.5rem;
-  padding: 1rem;
+  padding: 4.5rem 1rem 1rem; /* oben Platz für den Theme-Knopf */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
@@ -133,6 +130,41 @@ h1 {
 }
 
 .links a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+  display: none;
+}
+
+.theme-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

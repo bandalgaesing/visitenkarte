@@ -6,8 +6,19 @@
   <meta name="description" content="Carsten Gesink – IT & Künstliche Intelligenz">
   <title>Carsten Gesink – IT &amp; KI</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Gespeicherte Wahl vor dem ersten Zeichnen anwenden (kein Aufblitzen).
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
 </head>
 <body>
+  <button class="theme-toggle" type="button" aria-label="Zwischen hellem und dunklem Design wechseln" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+  </button>
+
   <main class="card">
     <div class="avatar" aria-hidden="true">CG</div>
     <h1>Carsten Gesink</h1>
@@ -42,5 +53,19 @@
   </main>
 
   <footer>© 2026 Carsten Gesink</footer>
+
+  <script>
+    const toggle = document.querySelector(".theme-toggle");
+    toggle.hidden = false; // ohne JavaScript bleibt der Knopf unsichtbar
+    toggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.dataset.theme
+        ? root.dataset.theme === "dark"
+        : matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = isDark ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  </script>
 </body>
 </html>
