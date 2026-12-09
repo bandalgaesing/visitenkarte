@@ -45,6 +45,7 @@ const TEXT = {
     mio: (n) => `${n} Mio.`,
     bn: (n) => `${n} Mrd. $`,
     usd: (n) => `${n} $`,
+    temp: (c) => ({ value: c, unit: "°C" }),
   },
   en: {
     locale: "en-US",
@@ -82,6 +83,7 @@ const TEXT = {
     mio: (n) => `${n} M`,
     bn: (n) => `$${n} bn`,
     usd: (n) => `$${n}`,
+    temp: (c) => ({ value: (c * 9) / 5 + 32, unit: "°F" }),
   },
 };
 
@@ -248,8 +250,13 @@ function renderWeather() {
     showError("weather-error", t().weatherError);
     return;
   }
-  $("temp-boston").textContent = `${fmt(1).format(temps[0])} °C`;
-  $("temp-muenchen").textContent = `${fmt(1).format(temps[1])} °C`;
+  // Open-Meteo liefert °C; auf Englisch wird in °F umgerechnet.
+  const show = (id, celsius) => {
+    const { value, unit } = t().temp(celsius);
+    $(id).textContent = `${fmt(1).format(value)} ${unit}`;
+  };
+  show("temp-boston", temps[0]);
+  show("temp-muenchen", temps[1]);
 }
 
 async function loadWeather() {
