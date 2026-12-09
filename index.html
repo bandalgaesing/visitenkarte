@@ -6,6 +6,7 @@
   <meta name="description" content="Carsten Gesink – IT & Künstliche Intelligenz">
   <title>Carsten Gesink – IT &amp; KI</title>
   <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
   <script>
     // Gespeicherte Wahl vor dem ersten Zeichnen anwenden (kein Aufblitzen).
     try {
@@ -50,6 +51,42 @@
         </a>
       </li>
     </ul>
+
+    <section class="bm" aria-labelledby="bm-title">
+      <h2 id="bm-title">Boston ↔ München</h2>
+
+      <div class="bm-block">
+        <p class="bm-rate">
+          <span class="bm-label">Wechselkurs</span>
+          <strong id="rate">wird geladen …</strong>
+        </p>
+        <p class="bm-meta" id="rate-date"></p>
+
+        <div class="bm-converter">
+          <label>
+            <span>EUR</span>
+            <input id="eur" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" disabled>
+          </label>
+          <span class="bm-arrow" aria-hidden="true">⇄</span>
+          <label>
+            <span>USD</span>
+            <input id="usd" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" disabled>
+          </label>
+        </div>
+        <p class="bm-error" id="rate-error" role="status" hidden></p>
+      </div>
+
+      <div class="bm-block">
+        <span class="bm-label">Temperatur gerade</span>
+        <div class="bm-weather">
+          <div class="bm-city"><span>Boston</span><strong id="temp-boston">…</strong></div>
+          <div class="bm-city"><span>München</span><strong id="temp-muenchen">…</strong></div>
+        </div>
+        <p class="bm-error" id="weather-error" role="status" hidden></p>
+      </div>
+
+      <p class="bm-source">Daten: <a href="https://frankfurter.dev">Frankfurter</a> (EZB-Referenzkurs) · <a href="https://open-meteo.com">Open-Meteo</a></p>
+    </section>
   </main>
 
   <footer>© 2026 Carsten Gesink</footer>
