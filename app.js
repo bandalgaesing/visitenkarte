@@ -1,4 +1,4 @@
-// Boston ↔ München: EUR/USD-Kurs mit Umrechner und aktuelle Temperaturen.
+// Boston ↔ München: Sprache (DE/EN), EUR/USD-Kurs mit Umrechner, Temperaturen.
 
 const RATE_URL = "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD";
 const WEATHER_URL =
@@ -6,15 +6,166 @@ const WEATHER_URL =
   "?latitude=42.3601,48.1374&longitude=-71.0589,11.5755&current=temperature_2m";
 const TIMEOUT_MS = 8000;
 
+// ---------- Texte ----------
+
+const TEXT = {
+  de: {
+    locale: "de-DE",
+    title: "Boston ↔ München",
+    today: "Heute",
+    numbers: "In Zahlen",
+    munich: "München",
+    rateLabel: "Wechselkurs",
+    loading: "wird geladen …",
+    asOf: (date) => `Stand: ${date}`,
+    tempLabel: "Temperatur gerade",
+    liveSources:
+      'Daten: <a href="https://frankfurter.dev">Frankfurter</a> (EZB-Referenzkurs) · <a href="https://open-meteo.com">Open-Meteo</a>',
+    rateError: "Der Wechselkurs ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
+    weatherError: "Die Wetterdaten sind gerade nicht erreichbar. Bitte später noch einmal versuchen.",
+    metric: "Kennzahl",
+    grpCity: "Stadt",
+    grpMetro: "Metropolregion",
+    founded: "Gegründet",
+    population: "Einwohner",
+    area: "Fläche",
+    land: "Land",
+    density: "Einwohner je km²",
+    employed: "Erwerbstätige",
+    gdp: "Wirtschaftsleistung",
+    gdpShort: "BIP",
+    gdpPerCapita: "BIP je Einwohner",
+    cmpNote:
+      'Stadt: <a href="https://www.census.gov/programs-surveys/popest.html">US Census Bureau</a> (Schätzung 1.7.2024) ' +
+      'und <a href="https://stadt.muenchen.de/infos/statistik.html">Statistisches Amt München</a> (Zensus-Fortschreibung 31.12.2024). ' +
+      'Metropolregion: <a href="https://data-explorer.oecd.org/">OECD</a>, funktionale Stadtregionen; ' +
+      "$ = US-Dollar kaufkraftbereinigt; Einwohner berechnet aus BIP ÷ BIP je Einwohner.",
+    themeToggle: "Zwischen hellem und dunklem Design wechseln",
+    langGroup: "Sprache wählen",
+    mio: (n) => `${n} Mio.`,
+    bn: (n) => `${n} Mrd. $`,
+    usd: (n) => `${n} $`,
+  },
+  en: {
+    locale: "en-US",
+    title: "Boston ↔ Munich",
+    today: "Today",
+    numbers: "By the numbers",
+    munich: "Munich",
+    rateLabel: "Exchange rate",
+    loading: "loading …",
+    asOf: (date) => `As of ${date}`,
+    tempLabel: "Current temperature",
+    liveSources:
+      'Data: <a href="https://frankfurter.dev">Frankfurter</a> (ECB reference rate) · <a href="https://open-meteo.com">Open-Meteo</a>',
+    rateError: "The exchange rate is unavailable right now. Please try again later.",
+    weatherError: "The weather data is unavailable right now. Please try again later.",
+    metric: "Metric",
+    grpCity: "City",
+    grpMetro: "Metro area",
+    founded: "Founded",
+    population: "Population",
+    area: "Area",
+    land: "land",
+    density: "People per km²",
+    employed: "Employed",
+    gdp: "Economic output",
+    gdpShort: "GDP",
+    gdpPerCapita: "GDP per capita",
+    cmpNote:
+      'City: <a href="https://www.census.gov/programs-surveys/popest.html">US Census Bureau</a> (estimate, July 1, 2024) ' +
+      'and <a href="https://stadt.muenchen.de/infos/statistik.html">Munich Statistical Office</a> (census-based, Dec 31, 2024). ' +
+      'Metro area: <a href="https://data-explorer.oecd.org/">OECD</a>, functional urban areas; ' +
+      "$ = US dollars at purchasing power parity; population calculated as GDP ÷ GDP per capita.",
+    themeToggle: "Switch between light and dark theme",
+    langGroup: "Choose language",
+    mio: (n) => `${n} M`,
+    bn: (n) => `$${n} bn`,
+    usd: (n) => `$${n}`,
+  },
+};
+
+let lang = document.documentElement.lang === "en" ? "en" : "de";
+const t = () => TEXT[lang];
+
+// Zustand der Live-Daten, damit ein Sprachwechsel alles neu formatieren kann.
+let rate = null; // null = noch nicht geladen, false = Fehler
+let rateDate = null;
+let temps = null; // [Boston, München], false = Fehler
+
 const $ = (id) => document.getElementById(id);
 
-const money = new Intl.NumberFormat("de-DE", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  useGrouping: false, // ohne Tausenderpunkte, damit das Feld wieder lesbar ist
-});
-const rateFormat = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-const tempFormat = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt = (digits, grouping = true) =>
+  new Intl.NumberFormat(t().locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: grouping,
+  });
+
+// Ohne Tausendertrennzeichen, damit der Wert im Eingabefeld wieder lesbar ist.
+const money = (n) => fmt(2, false).format(n);
+
+// Deutsch: Komma ist Dezimaltrenner ("1.234,5" oder "12.5" gehen beide).
+// Englisch: Punkt ist Dezimaltrenner, Kommas werden ignoriert ("1,234.5").
+function parseAmount(text) {
+  let s = text.trim();
+  if (s === "") return null;
+  if (lang === "de") s = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  else s = s.replace(/,/g, "");
+  const value = Number(s);
+  return Number.isFinite(value) ? value : null;
+}
+
+function formatDate(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(t().locale, { day: "numeric", month: "long", year: "numeric" });
+}
+
+// ---------- Sprache anwenden ----------
+
+function applyLanguage() {
+  const tx = t();
+  document.documentElement.lang = lang;
+  document.title = `${tx.title} · CG`;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = tx[el.dataset.i18n]));
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => (el.innerHTML = tx[el.dataset.i18nHtml]));
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", tx[el.dataset.i18nAria]));
+
+  // Tabellenwerte
+  document.querySelectorAll("[data-n]").forEach((el) => {
+    const n = Number(el.dataset.n);
+    const int = fmt(0).format(n);
+    el.textContent = {
+      int,
+      km2: `${int} km²`,
+      mio: tx.mio(fmt(2).format(n)),
+      bn: tx.bn(int),
+      usd: tx.usd(int),
+    }[el.dataset.f];
+  });
+
+  document.querySelectorAll(".lang-switch [data-lang]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+  });
+
+  renderRate();
+  renderWeather();
+}
+
+function setupLanguageSwitch() {
+  const sw = document.querySelector(".lang-switch");
+  sw.hidden = false; // ohne JavaScript bleibt der Umschalter unsichtbar
+  sw.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-lang]");
+    if (!btn || btn.dataset.lang === lang) return;
+    lang = btn.dataset.lang;
+    try { localStorage.setItem("lang", lang); } catch (err) {}
+    applyLanguage();
+  });
+}
+
+// ---------- Wechselkurs ----------
 
 async function getJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -28,65 +179,95 @@ function showError(id, text) {
   el.hidden = false;
 }
 
-// Akzeptiert "12,5" und "12.5"; leere oder ungültige Eingabe ergibt null.
-function parseAmount(text) {
-  const value = Number(text.trim().replace(",", "."));
-  return text.trim() !== "" && Number.isFinite(value) ? value : null;
-}
+function renderRate() {
+  const eur = $("eur");
+  const usd = $("usd");
+  eur.placeholder = usd.placeholder = money(0);
 
-function formatDate(isoDate) {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  if (rate === null) {
+    $("rate").textContent = t().loading;
+    return;
+  }
+  if (rate === false) {
+    $("rate").textContent = "–";
+    showError("rate-error", t().rateError);
+    return;
+  }
+  $("rate").textContent = `1 EUR = ${fmt(4).format(rate)} USD`;
+  $("rate-date").textContent = t().asOf(formatDate(rateDate));
+
+  // Eingabe in der neuen Schreibweise darstellen (EUR ist die Ausgangsgröße).
+  if (eur.dataset.value) {
+    const amount = Number(eur.dataset.value);
+    eur.value = money(amount);
+    usd.value = money(amount * rate);
+  }
 }
 
 async function loadRate() {
   try {
     const data = await getJson(RATE_URL);
-    const rate = data?.rates?.USD;
-    if (typeof rate !== "number" || !data.date) throw new Error("Unerwartete Antwort");
-
-    $("rate").textContent = `1 EUR = ${rateFormat.format(rate)} USD`;
-    $("rate-date").textContent = `Stand: ${formatDate(data.date)}`;
-    setupConverter(rate);
+    if (typeof data?.rates?.USD !== "number" || !data.date) throw new Error("Unerwartete Antwort");
+    rate = data.rates.USD;
+    rateDate = data.date;
+    setupConverter();
   } catch (err) {
     console.warn("Wechselkurs nicht geladen:", err);
-    $("rate").textContent = "–";
-    showError("rate-error", "Der Wechselkurs ist gerade nicht erreichbar. Bitte später noch einmal versuchen.");
+    rate = false;
   }
+  renderRate();
 }
 
-function setupConverter(rate) {
+function setupConverter() {
   const eur = $("eur");
   const usd = $("usd");
   eur.disabled = usd.disabled = false;
 
-  const link = (from, to, factor) => {
-    from.addEventListener("input", () => {
-      const amount = parseAmount(from.value);
-      to.value = amount === null ? "" : money.format(amount * factor);
-    });
-  };
-  link(eur, usd, rate);
-  link(usd, eur, 1 / rate);
+  // Der EUR-Betrag wird in data-value gemerkt, damit ein Sprachwechsel ihn neu formatieren kann.
+  eur.addEventListener("input", () => {
+    const amount = parseAmount(eur.value);
+    eur.dataset.value = amount === null ? "" : amount;
+    usd.value = amount === null ? "" : money(amount * rate);
+  });
+  usd.addEventListener("input", () => {
+    const amount = parseAmount(usd.value);
+    const inEur = amount === null ? null : amount / rate;
+    eur.dataset.value = inEur === null ? "" : inEur;
+    eur.value = inEur === null ? "" : money(inEur);
+  });
 
-  eur.value = money.format(100);
-  usd.value = money.format(100 * rate);
+  eur.dataset.value = 100;
+}
+
+// ---------- Wetter ----------
+
+function renderWeather() {
+  if (temps === null) return;
+  if (temps === false) {
+    $("temp-boston").textContent = $("temp-muenchen").textContent = "–";
+    showError("weather-error", t().weatherError);
+    return;
+  }
+  $("temp-boston").textContent = `${fmt(1).format(temps[0])} °C`;
+  $("temp-muenchen").textContent = `${fmt(1).format(temps[1])} °C`;
 }
 
 async function loadWeather() {
   try {
     const data = await getJson(WEATHER_URL);
-    const temps = Array.isArray(data) ? data.map((place) => place?.current?.temperature_2m) : [];
-    if (temps.length !== 2 || temps.some((t) => typeof t !== "number")) throw new Error("Unerwartete Antwort");
-
-    $("temp-boston").textContent = `${tempFormat.format(temps[0])} °C`;
-    $("temp-muenchen").textContent = `${tempFormat.format(temps[1])} °C`;
+    const values = Array.isArray(data) ? data.map((place) => place?.current?.temperature_2m) : [];
+    if (values.length !== 2 || values.some((v) => typeof v !== "number")) throw new Error("Unerwartete Antwort");
+    temps = values;
   } catch (err) {
     console.warn("Wetter nicht geladen:", err);
-    $("temp-boston").textContent = $("temp-muenchen").textContent = "–";
-    showError("weather-error", "Die Wetterdaten sind gerade nicht erreichbar. Bitte später noch einmal versuchen.");
+    temps = false;
   }
+  renderWeather();
 }
 
+// ---------- Start ----------
+
+setupLanguageSwitch();
+applyLanguage();
 loadRate();
 loadWeather();

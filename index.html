@@ -3,37 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Carsten Gesink – IT & Künstliche Intelligenz">
-  <title>Carsten Gesink – IT &amp; KI</title>
+  <meta name="description" content="Boston ↔ München: Wechselkurs, Wetter und Kennzahlen im Vergleich">
+  <title>Boston ↔ München · CG</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
   <script>
-    // Gespeicherte Wahl vor dem ersten Zeichnen anwenden (kein Aufblitzen).
+    // Gespeicherte Wahl (Design, Sprache) vor dem ersten Zeichnen anwenden.
     try {
-      const saved = localStorage.getItem("theme");
-      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      const theme = localStorage.getItem("theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      const lang = localStorage.getItem("lang") || (navigator.language.startsWith("de") ? "de" : "en");
+      document.documentElement.lang = lang === "en" ? "en" : "de";
     } catch (e) {}
   </script>
 </head>
 <body>
-  <button class="theme-toggle" type="button" aria-label="Zwischen hellem und dunklem Design wechseln" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
-  </button>
+  <div class="logo" role="img" aria-label="CG">CG</div>
+
+  <div class="controls">
+    <button class="theme-toggle" type="button" data-i18n-aria="themeToggle" aria-label="Zwischen hellem und dunklem Design wechseln" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+
+    <div class="lang-switch" role="group" data-i18n-aria="langGroup" aria-label="Sprache wählen" hidden>
+      <button type="button" data-lang="de" lang="de" aria-label="Deutsch" title="Deutsch" aria-pressed="true">
+        <svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>
+      </button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" title="English" aria-pressed="false">
+        <svg viewBox="0 0 38 20" aria-hidden="true"><rect width="38" height="20" fill="#fff"/><path d="M19 0v20" stroke="#b22234" stroke-width="38" stroke-dasharray="1.5385"/><rect width="15.2" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.5" cy="2.2" r=".7"/><circle cx="6.3" cy="2.2" r=".7"/><circle cx="10.1" cy="2.2" r=".7"/><circle cx="13" cy="2.2" r=".7"/><circle cx="4.4" cy="5.4" r=".7"/><circle cx="8.2" cy="5.4" r=".7"/><circle cx="12" cy="5.4" r=".7"/><circle cx="2.5" cy="8.6" r=".7"/><circle cx="6.3" cy="8.6" r=".7"/><circle cx="10.1" cy="8.6" r=".7"/><circle cx="13" cy="8.6" r=".7"/></g></svg>
+      </button>
+    </div>
+  </div>
 
   <main class="card">
-    <header class="profile">
-      <div class="avatar" aria-hidden="true">CG</div>
-      <h1>Carsten Gesink</h1>
-      <p class="tagline">IT &amp; Künstliche Intelligenz – Austausch zu pragmatischen Lösungen</p>
-    </header>
+    <h1 data-i18n="title">Boston ↔ München</h1>
 
     <section class="bm" aria-labelledby="bm-title">
-      <h2 id="bm-title">Boston ↔ München heute</h2>
+      <h2 id="bm-title" data-i18n="today">Heute</h2>
 
       <div class="bm-block">
         <p class="bm-rate">
-          <span class="bm-label">Wechselkurs</span>
-          <strong id="rate">wird geladen …</strong>
+          <span class="bm-label" data-i18n="rateLabel">Wechselkurs</span>
+          <strong id="rate" data-i18n="loading">wird geladen …</strong>
         </p>
         <p class="bm-meta" id="rate-date"></p>
 
@@ -52,77 +63,78 @@
       </div>
 
       <div class="bm-block">
-        <span class="bm-label">Temperatur gerade</span>
+        <span class="bm-label" data-i18n="tempLabel">Temperatur gerade</span>
         <div class="bm-weather">
           <div class="bm-city"><span class="city boston">Boston</span><strong id="temp-boston">…</strong></div>
-          <div class="bm-city"><span class="city muenchen">München</span><strong id="temp-muenchen">…</strong></div>
+          <div class="bm-city"><span class="city muenchen" data-i18n="munich">München</span><strong id="temp-muenchen">…</strong></div>
         </div>
         <p class="bm-error" id="weather-error" role="status" hidden></p>
       </div>
 
-      <p class="bm-source">Daten: <a href="https://frankfurter.dev">Frankfurter</a> (EZB-Referenzkurs) · <a href="https://open-meteo.com">Open-Meteo</a></p>
+      <p class="bm-source" data-i18n-html="liveSources">Daten: <a href="https://frankfurter.dev">Frankfurter</a> (EZB-Referenzkurs) · <a href="https://open-meteo.com">Open-Meteo</a></p>
     </section>
 
     <section class="compare" aria-labelledby="cmp-title">
-      <h2 id="cmp-title">Boston ↔ München in Zahlen</h2>
+      <h2 id="cmp-title" data-i18n="numbers">In Zahlen</h2>
 
-      <!-- Balken: je Zeile relativ zum größeren der beiden Werte (--w = Anteil in %). -->
+      <!-- Balken: je Zeile relativ zum größeren der beiden Werte (--w = Anteil in %).
+           data-n/data-f: Rohwert und Format; app.js formatiert je nach Sprache. -->
       <table class="cmp">
         <thead>
           <tr>
-            <th scope="col"><span class="sr-only">Kennzahl</span></th>
+            <th scope="col"><span class="sr-only" data-i18n="metric">Kennzahl</span></th>
             <th scope="col"><span class="city boston">Boston</span></th>
-            <th scope="col"><span class="city muenchen">München</span></th>
+            <th scope="col"><span class="city muenchen" data-i18n="munich">München</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="grp"><th scope="rowgroup" colspan="3">Stadt</th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="3" data-i18n="grpCity">Stadt</th></tr>
           <tr>
-            <th scope="row">Gegründet</th>
+            <th scope="row" data-i18n="founded">Gegründet</th>
             <td>1630</td>
             <td>1158</td>
           </tr>
           <tr>
-            <th scope="row">Einwohner <small>2024</small></th>
-            <td>673.458<span class="bar boston" style="--w: 44.7%"></span></td>
-            <td>1.505.005<span class="bar muenchen" style="--w: 100%"></span></td>
+            <th scope="row"><span data-i18n="population">Einwohner</span> <small>2024</small></th>
+            <td><span data-n="673458" data-f="int">673.458</span><span class="bar boston" style="--w: 44.7%"></span></td>
+            <td><span data-n="1505005" data-f="int">1.505.005</span><span class="bar muenchen" style="--w: 100%"></span></td>
           </tr>
           <tr>
-            <th scope="row">Fläche <small>Land</small></th>
-            <td>125 km²<span class="bar boston" style="--w: 40.3%"></span></td>
-            <td>311 km²<span class="bar muenchen" style="--w: 100%"></span></td>
+            <th scope="row"><span data-i18n="area">Fläche</span> <small data-i18n="land">Land</small></th>
+            <td><span data-n="125" data-f="km2">125 km²</span><span class="bar boston" style="--w: 40.3%"></span></td>
+            <td><span data-n="311" data-f="km2">311 km²</span><span class="bar muenchen" style="--w: 100%"></span></td>
           </tr>
           <tr>
-            <th scope="row">Einwohner je km²</th>
-            <td>5.379<span class="bar boston" style="--w: 100%"></span></td>
-            <td>4.844<span class="bar muenchen" style="--w: 90.1%"></span></td>
+            <th scope="row" data-i18n="density">Einwohner je km²</th>
+            <td><span data-n="5379" data-f="int">5.379</span><span class="bar boston" style="--w: 100%"></span></td>
+            <td><span data-n="4844" data-f="int">4.844</span><span class="bar muenchen" style="--w: 90.1%"></span></td>
           </tr>
 
-          <tr class="grp"><th scope="rowgroup" colspan="3">Metropolregion <small>2022</small></th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="3"><span data-i18n="grpMetro">Metropolregion</span> <small>2022</small></th></tr>
           <tr>
-            <th scope="row">Einwohner</th>
-            <td>4,45 Mio.<span class="bar boston" style="--w: 100%"></span></td>
-            <td>3,02 Mio.<span class="bar muenchen" style="--w: 67.8%"></span></td>
+            <th scope="row" data-i18n="population">Einwohner</th>
+            <td><span data-n="4.45" data-f="mio">4,45 Mio.</span><span class="bar boston" style="--w: 100%"></span></td>
+            <td><span data-n="3.02" data-f="mio">3,02 Mio.</span><span class="bar muenchen" style="--w: 67.8%"></span></td>
           </tr>
           <tr>
-            <th scope="row">Erwerbstätige</th>
-            <td>2,38 Mio.<span class="bar boston" style="--w: 100%"></span></td>
-            <td>2,04 Mio.<span class="bar muenchen" style="--w: 85.9%"></span></td>
+            <th scope="row" data-i18n="employed">Erwerbstätige</th>
+            <td><span data-n="2.38" data-f="mio">2,38 Mio.</span><span class="bar boston" style="--w: 100%"></span></td>
+            <td><span data-n="2.04" data-f="mio">2,04 Mio.</span><span class="bar muenchen" style="--w: 85.9%"></span></td>
           </tr>
           <tr>
-            <th scope="row">Wirtschaftsleistung <small>BIP</small></th>
-            <td>445 Mrd. $<span class="bar boston" style="--w: 100%"></span></td>
-            <td>309 Mrd. $<span class="bar muenchen" style="--w: 69.4%"></span></td>
+            <th scope="row"><span data-i18n="gdp">Wirtschaftsleistung</span> <small data-i18n="gdpShort">BIP</small></th>
+            <td><span data-n="445" data-f="bn">445 Mrd. $</span><span class="bar boston" style="--w: 100%"></span></td>
+            <td><span data-n="309" data-f="bn">309 Mrd. $</span><span class="bar muenchen" style="--w: 69.4%"></span></td>
           </tr>
           <tr>
-            <th scope="row">BIP je Einwohner</th>
-            <td>99.937 $<span class="bar boston" style="--w: 97.7%"></span></td>
-            <td>102.244 $<span class="bar muenchen" style="--w: 100%"></span></td>
+            <th scope="row" data-i18n="gdpPerCapita">BIP je Einwohner</th>
+            <td><span data-n="99937" data-f="usd">99.937 $</span><span class="bar boston" style="--w: 97.7%"></span></td>
+            <td><span data-n="102244" data-f="usd">102.244 $</span><span class="bar muenchen" style="--w: 100%"></span></td>
           </tr>
         </tbody>
       </table>
 
-      <p class="cmp-note">
+      <p class="cmp-note" data-i18n-html="cmpNote">
         Stadt: <a href="https://www.census.gov/programs-surveys/popest.html">US Census Bureau</a> (Schätzung 1.7.2024)
         und <a href="https://stadt.muenchen.de/infos/statistik.html">Statistisches Amt München</a> (Zensus-Fortschreibung 31.12.2024).
         Metropolregion: <a href="https://data-explorer.oecd.org/">OECD</a>, funktionale Stadtregionen;
@@ -131,7 +143,7 @@
     </section>
   </main>
 
-  <footer>© 2026 Carsten Gesink</footer>
+  <footer>© 2026 CG</footer>
 
   <script>
     const toggle = document.querySelector(".theme-toggle");
