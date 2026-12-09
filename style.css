@@ -11,6 +11,9 @@
   --accent: light-dark(#4f46e5, #818cf8);
   --accent-2: light-dark(#06b6d4, #22d3ee);
   --link-bg: light-dark(#f8fafc, #1c2539);
+  /* Stadtfarben, mit dem dataviz-Validator geprüft (hell + dunkel) */
+  --c-boston: light-dark(#4f46e5, #7c7ff5);
+  --c-muenchen: light-dark(#0891b2, #06aed0);
   --shadow-color: light-dark(rgba(15, 23, 42, 0.35), rgba(0, 0, 0, 0.7));
   --shadow: 0 20px 50px -20px var(--shadow-color);
   --radius: 20px;
@@ -63,7 +66,7 @@ body {
 
 @media (min-width: 600px) {
   .card {
-    max-width: 420px;
+    max-width: 480px;
   }
 }
 
@@ -88,66 +91,140 @@ h1 {
 }
 
 .tagline {
-  margin: 0.5rem 0 1.75rem;
+  margin: 0.5rem 0 1.5rem;
   font-size: clamp(0.95rem, 3.5vw, 1.05rem);
   color: var(--muted);
 }
 
-.links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-}
-
-.links a {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  font-weight: 500;
-  color: var(--text);
-  text-decoration: none;
-  background: var(--link-bg);
-  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.links svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--accent);
-}
-
-.links a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.links a:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /* Boston ↔ München */
 .bm {
-  margin-top: 1.75rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
   text-align: left;
 }
 
-.bm h2 {
+.bm h2,
+.compare h2 {
   margin: 0;
   font-size: 1.1rem;
   text-align: center;
+}
+
+/* Farbpunkt vor dem Stadtnamen: Legende für Balken und Wetter */
+.city::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  vertical-align: 0.05em;
+  background: var(--c);
+}
+
+.boston {
+  --c: var(--c-boston);
+}
+
+.muenchen {
+  --c: var(--c-muenchen);
+}
+
+/* Vergleichstabelle */
+.compare {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.cmp {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp th,
+.cmp td {
+  padding: 0.4rem 0.5rem;
+  vertical-align: top;
+}
+
+.cmp thead th {
+  padding-top: 0;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.cmp tbody th {
+  font-weight: 500;
+  text-align: left;
+}
+
+.cmp small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cmp td {
+  width: 33%;
+  font-weight: 600;
+}
+
+.cmp tbody tr:not(.grp) {
+  border-top: 1px solid var(--border);
+}
+
+.cmp .grp th {
+  padding-top: 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cmp .grp small {
+  text-transform: none;
+}
+
+.cmp tbody tr.grp:first-child th {
+  padding-top: 0.25rem;
+}
+
+/* Dünner Balken unter dem Wert; abgerundetes Ende, Anfang an der Grundlinie */
+.bar {
+  display: block;
+  width: var(--w);
+  height: 6px;
+  margin-top: 0.3rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--c);
+}
+
+.cmp-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.cmp-note a {
+  color: inherit;
+}
+
+.cmp-note a:hover {
+  color: var(--accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .bm-block {
@@ -306,12 +383,75 @@ footer {
   color: var(--muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .links a {
-    transition: none;
+
+/* Breite Bildschirme: zwei Spalten, damit alles ohne Scrollen passt */
+@media (min-width: 960px) {
+  body {
+    padding: 1.5rem 4.5rem; /* seitlich Platz für den Theme-Knopf */
+    gap: 1rem;
   }
 
-  .links a:hover {
-    transform: none;
+  .card {
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) 1fr;
+    grid-template-areas:
+      "profile compare"
+      "live    compare";
+    align-content: start;
+    column-gap: 2.5rem;
+  }
+
+  .card {
+    padding: 2rem 2.25rem;
+  }
+
+  /* Profil kompakt: Avatar neben dem Namen */
+  .profile {
+    grid-area: profile;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    text-align: left;
+  }
+
+  .profile .avatar {
+    grid-row: span 2;
+    width: 72px;
+    height: 72px;
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .profile h1 {
+    align-self: end;
+    font-size: 1.6rem;
+  }
+
+  .profile .tagline {
+    align-self: start;
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+  }
+
+  .bm {
+    grid-area: live;
+  }
+
+  .cmp th,
+  .cmp td {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .compare {
+    grid-area: compare;
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 2.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--border);
   }
 }

@@ -21,39 +21,14 @@
   </button>
 
   <main class="card">
-    <div class="avatar" aria-hidden="true">CG</div>
-    <h1>Carsten Gesink</h1>
-    <p class="tagline">IT &amp; Künstliche Intelligenz – Austausch zu pragmatischen Lösungen</p>
-
-    <ul class="links">
-      <li>
-        <a href="mailto:email@example.com" aria-label="E-Mail an Carsten Gesink">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-          <span>E-Mail</span>
-        </a>
-      </li>
-      <li>
-        <a href="#" aria-label="LinkedIn-Profil von Carsten Gesink">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>
-          <span>LinkedIn</span>
-        </a>
-      </li>
-      <li>
-        <a href="#" aria-label="GitHub-Profil von Carsten Gesink">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-          <span>GitHub</span>
-        </a>
-      </li>
-      <li>
-        <a href="tel:+490000000000" aria-label="Carsten Gesink anrufen">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-          <span>Telefon</span>
-        </a>
-      </li>
-    </ul>
+    <header class="profile">
+      <div class="avatar" aria-hidden="true">CG</div>
+      <h1>Carsten Gesink</h1>
+      <p class="tagline">IT &amp; Künstliche Intelligenz – Austausch zu pragmatischen Lösungen</p>
+    </header>
 
     <section class="bm" aria-labelledby="bm-title">
-      <h2 id="bm-title">Boston ↔ München</h2>
+      <h2 id="bm-title">Boston ↔ München heute</h2>
 
       <div class="bm-block">
         <p class="bm-rate">
@@ -79,13 +54,80 @@
       <div class="bm-block">
         <span class="bm-label">Temperatur gerade</span>
         <div class="bm-weather">
-          <div class="bm-city"><span>Boston</span><strong id="temp-boston">…</strong></div>
-          <div class="bm-city"><span>München</span><strong id="temp-muenchen">…</strong></div>
+          <div class="bm-city"><span class="city boston">Boston</span><strong id="temp-boston">…</strong></div>
+          <div class="bm-city"><span class="city muenchen">München</span><strong id="temp-muenchen">…</strong></div>
         </div>
         <p class="bm-error" id="weather-error" role="status" hidden></p>
       </div>
 
       <p class="bm-source">Daten: <a href="https://frankfurter.dev">Frankfurter</a> (EZB-Referenzkurs) · <a href="https://open-meteo.com">Open-Meteo</a></p>
+    </section>
+
+    <section class="compare" aria-labelledby="cmp-title">
+      <h2 id="cmp-title">Boston ↔ München in Zahlen</h2>
+
+      <!-- Balken: je Zeile relativ zum größeren der beiden Werte (--w = Anteil in %). -->
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Kennzahl</span></th>
+            <th scope="col"><span class="city boston">Boston</span></th>
+            <th scope="col"><span class="city muenchen">München</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="3">Stadt</th></tr>
+          <tr>
+            <th scope="row">Gegründet</th>
+            <td>1630</td>
+            <td>1158</td>
+          </tr>
+          <tr>
+            <th scope="row">Einwohner <small>2024</small></th>
+            <td>673.458<span class="bar boston" style="--w: 44.7%"></span></td>
+            <td>1.505.005<span class="bar muenchen" style="--w: 100%"></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Fläche <small>Land</small></th>
+            <td>125 km²<span class="bar boston" style="--w: 40.3%"></span></td>
+            <td>311 km²<span class="bar muenchen" style="--w: 100%"></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Einwohner je km²</th>
+            <td>5.379<span class="bar boston" style="--w: 100%"></span></td>
+            <td>4.844<span class="bar muenchen" style="--w: 90.1%"></span></td>
+          </tr>
+
+          <tr class="grp"><th scope="rowgroup" colspan="3">Metropolregion <small>2022</small></th></tr>
+          <tr>
+            <th scope="row">Einwohner</th>
+            <td>4,45 Mio.<span class="bar boston" style="--w: 100%"></span></td>
+            <td>3,02 Mio.<span class="bar muenchen" style="--w: 67.8%"></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Erwerbstätige</th>
+            <td>2,38 Mio.<span class="bar boston" style="--w: 100%"></span></td>
+            <td>2,04 Mio.<span class="bar muenchen" style="--w: 85.9%"></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Wirtschaftsleistung <small>BIP</small></th>
+            <td>445 Mrd. $<span class="bar boston" style="--w: 100%"></span></td>
+            <td>309 Mrd. $<span class="bar muenchen" style="--w: 69.4%"></span></td>
+          </tr>
+          <tr>
+            <th scope="row">BIP je Einwohner</th>
+            <td>99.937 $<span class="bar boston" style="--w: 97.7%"></span></td>
+            <td>102.244 $<span class="bar muenchen" style="--w: 100%"></span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="cmp-note">
+        Stadt: <a href="https://www.census.gov/programs-surveys/popest.html">US Census Bureau</a> (Schätzung 1.7.2024)
+        und <a href="https://stadt.muenchen.de/infos/statistik.html">Statistisches Amt München</a> (Zensus-Fortschreibung 31.12.2024).
+        Metropolregion: <a href="https://data-explorer.oecd.org/">OECD</a>, funktionale Stadtregionen;
+        $ = US-Dollar kaufkraftbereinigt; Einwohner berechnet aus BIP ÷ BIP je Einwohner.
+      </p>
     </section>
   </main>
 
